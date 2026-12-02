@@ -1,16 +1,20 @@
+import Test from "./Test";
+import "./App.css";
+import { createTheme, ThemeProvider } from "@mui/material/styles";
 
-
-import Test from "./Test"
-import './App.css'
-
+const theme = createTheme({
+  typography: {
+    fontFamily: ["IBM"],
+  },
+});
 function App() {
-
-
   return (
     <>
-      <Test></Test>
+      <ThemeProvider theme={theme}>
+        <Test />
+      </ThemeProvider>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
