@@ -1,18 +1,39 @@
 import "./App.css";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
-
+//React
+import { useEffect ,useState } from "react";
 //MUI components
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
 import CloudIcon from "@mui/icons-material/Cloud";
 import Button from "@mui/material/Button";
 
+//External Libraries
+import axios from "axios";
 const theme = createTheme({
   typography: {
     fontFamily: ["IBM"],
   },
 });
+
 function App() {
+  const [ temp ,setTemp] = useState(null);
+  useEffect(() => {
+    axios
+      .get("https://api.openweathermap.org/data/2.5/weather?lat=33.5102&lon=36.2913&appid=f8aad0f04900965c0deea1e353268e2c", {
+        params: {
+          postId: 5,
+        },
+      })
+      .then((response) => {
+        const responesTemp = Math.round(response.data.main.temp -272.15);
+        setTemp(responesTemp)
+        console.log(temp);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+  }, []);
   return (
     <div className="App">
       <ThemeProvider theme={theme}>
@@ -72,7 +93,7 @@ function App() {
                     {/*TEMP*/}
                     <div>
                       <Typography variant="h1" style={{ textAlign: "right" }}>
-                        38
+                        {temp}
                       </Typography>
 
                       {/*TODO: TEMP Image*/}
