@@ -9,15 +9,16 @@ import CloudIcon from "@mui/icons-material/Cloud";
 import Button from "@mui/material/Button";
 
 // External Libraries
+import "./i18n";
 import axios from "axios";
 import moment from "moment";
 import "moment/min/locales";
+import { useTranslation } from "react-i18next";
 
 import dayjs from "dayjs";
 import "dayjs/locale/ar";
 
 moment.locale("ar");
-
 const theme = createTheme({
   typography: {
     fontFamily: ["IBM"],
@@ -27,6 +28,7 @@ const theme = createTheme({
 let cancelAxios = null;
 
 function App() {
+  const { t, i18n } = useTranslation();
   const [dateAndTime, setDateAndTime] = useState("");
   const [temp, setTemp] = useState({
     number: null,
@@ -39,9 +41,13 @@ function App() {
   const updateDateTime = () => {
     setDateAndTime(dayjs().locale("ar").format("dddd D MMMM YYYY"));
   };
-
+  function changeLanguageClick() {
+    const nextLang = i18n.language?.startsWith("ar") ? "en" : "ar";
+    i18n.changeLanguage(nextLang);
+  }
   useEffect(() => {
-    moment.locale("ar");
+    //moment.locale("ar");
+    changeLanguageClick();
     updateDateTime();
 
     axios
@@ -102,7 +108,7 @@ function App() {
               dir="rtl"
               style={{
                 width: "100%",
-                background: "#1C345B5C",
+                background: "#e4ff5f83",
                 color: "white",
                 padding: "10px",
                 borderRadius: "15px",
@@ -124,7 +130,7 @@ function App() {
                     variant="h2"
                     style={{ marginRight: "20px", fontWeight: "600" }}
                   >
-                    حلب
+                    {t("Aleppo")}
                   </Typography>
                   <Typography variant="h5" style={{ marginRight: "20px" }}>
                     {dateAndTime}
@@ -187,7 +193,11 @@ function App() {
               dir="rtl"
               style={{ display: "flex", justifyContent: "end", width: "100%" }}
             >
-              <Button style={{ color: "white" }} variant="text">
+              <Button
+                style={{ color: "white" }}
+                variant="text"
+                onClick={changeLanguageClick}
+              >
                 English
               </Button>
             </div>
