@@ -19,20 +19,36 @@ const theme = createTheme({
 let cancelAxios = null ;
 
 function App() {
-  const [ temp ,setTemp] = useState(null);
+  const [ temp ,setTemp] = useState({
+    number:null,
+    description: "",
+    min:"",
+    max:"",
+    icon:"",
+
+  });
   useEffect(() => {
     axios
       .get("https://api.openweathermap.org/data/2.5/weather?lat=33.5102&lon=36.2913&appid=f8aad0f04900965c0deea1e353268e2c", {
-        params: {
-          postId: 5,
-        },
         cancelToken: new axios.CancelToken((c) => {
           cancelAxios = c;
         }),
       })
       .then((response) => {
-        const responesTemp = Math.round(response.data.main.temp -272.15);
-        setTemp(responesTemp)
+        const responseTemp = Math.round(response.data.main.temp -272.15);
+        const min = Math.round(response.data.main.temp_min -272.15);
+        const max = Math.round(response.data.main.temp_max -272.15);
+        const description = response.data.weather[0].description;
+        const responseIcon = response.data.weather[0].icon;
+        setTemp({
+          number:responseTemp,
+          min:min, 
+          max:max,
+          description:description,
+          icon:`https://openweathermap.org/img/wn/${responseIcon}@2x.png`,
+        })
+        console.log(responseIcon)  
+        console.log(response)
         console.log(temp);
       })
       .catch((error) => {
@@ -100,16 +116,16 @@ function App() {
                 >
                   <div>
                     {/*TEMP*/}
-                    <div>
+                    <div dir="rtl" style={{display:"flex",justifyContent:"center",alignItems:"center"}}>
                       <Typography variant="h1" style={{ textAlign: "right" }}>
-                        {temp}
+                        {temp.number}
                       </Typography>
 
-                      {/*TODO: TEMP Image*/}
+                      {temp.icon && <img src={temp.icon} alt="icon of weather" />}
                     </div>
                     {/*TEMP ===*/}
 
-                    <Typography variant="h6">Broken Clouds</Typography>
+                    <Typography variant="h6">{temp.description}</Typography>
                     {/*MIN AND MAX */}
                     <div
                       style={{
@@ -117,11 +133,11 @@ function App() {
                         justifyContent: "space-around",
                       }}
                     >
-                      <h5>الصغرى: 30 </h5>
+                      <h5>الصغرى: {temp.min} </h5>
                       <h5 style={{ marginRight: "5px", marginLeft: "5px" }}>
                         |
                       </h5>
-                      <h5>الكبرى: 35 </h5>
+                      <h5>الكبرى: {temp.max} </h5>
                     </div>
                   </div>
                   {/*degree and description=== */}
