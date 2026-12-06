@@ -1,17 +1,22 @@
 import "./App.css";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
-//React
-import { useEffect ,useState } from "react";
-//MUI components
+// React
+import { useEffect, useState } from "react";
+// MUI components
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
 import CloudIcon from "@mui/icons-material/Cloud";
 import Button from "@mui/material/Button";
 
-//External Libraries
+// External Libraries
 import axios from "axios";
 import moment from "moment";
 import "moment/min/locales";
+
+import dayjs from "dayjs";
+import "dayjs/locale/ar";
+
+moment.locale("ar");
 
 const theme = createTheme({
   typography: {
@@ -19,49 +24,64 @@ const theme = createTheme({
   },
 });
 
-let cancelAxios = null ;
+let cancelAxios = null;
 
 function App() {
-  const [ temp ,setTemp] = useState({
-    number:null,
+  const [dateAndTime, setDateAndTime] = useState("");
+  const [temp, setTemp] = useState({
+    number: null,
     description: "",
-    min:"",
-    max:"",
-    icon:"",
-
+    min: "",
+    max: "",
+    icon: "",
   });
+
+  const updateDateTime = () => {
+    setDateAndTime(dayjs().locale("ar").format("dddd D MMMM YYYY"));
+  };
+
   useEffect(() => {
+    moment.locale("ar");
+    updateDateTime();
+
     axios
-      .get("https://api.openweathermap.org/data/2.5/weather?lat=33.5102&lon=36.2913&appid=f8aad0f04900965c0deea1e353268e2c", {
-        cancelToken: new axios.CancelToken((c) => {
-          cancelAxios = c;
-        }),
-      })
+      .get(
+        "https://api.openweathermap.org/data/2.5/weather?lat=33.5102&lon=36.2913&appid=f8aad0f04900965c0deea1e353268e2c&lang=ar",
+        {
+          cancelToken: new axios.CancelToken((c) => {
+            cancelAxios = c;
+          }),
+        },
+      )
       .then((response) => {
-        const responseTemp = Math.round(response.data.main.temp -272.15);
-        const min = Math.round(response.data.main.temp_min -272.15);
-        const max = Math.round(response.data.main.temp_max -272.15);
+        const responseTemp = Math.round(response.data.main.temp - 272.15);
+        const min = Math.round(response.data.main.temp_min - 272.15);
+        const max = Math.round(response.data.main.temp_max - 272.15);
         const description = response.data.weather[0].description;
         const responseIcon = response.data.weather[0].icon;
+
         setTemp({
-          number:responseTemp,
-          min:min, 
-          max:max,
-          description:description,
-          icon:`https://openweathermap.org/img/wn/${responseIcon}@2x.png`,
-        })
-        console.log(responseIcon)  
-        console.log(response)
-        console.log(temp);
+          number: responseTemp,
+          min,
+          max,
+          description,
+          icon: `https://openweathermap.org/img/wn/${responseIcon}@2x.png`,
+        });
       })
       .catch((error) => {
+        if (axios.isCancel(error)) {
+          return;
+        }
         console.error(error);
       });
-      return () => {
-        console.log("canceling");
+
+    return () => {
+      if (cancelAxios) {
         cancelAxios();
       }
+    };
   }, []);
+
   return (
     <div className="App">
       <ThemeProvider theme={theme}>
@@ -107,7 +127,7 @@ function App() {
                     حلب
                   </Typography>
                   <Typography variant="h5" style={{ marginRight: "20px" }}>
-                    الثلاثاء 21-06-1448
+                    {dateAndTime}
                   </Typography>
                 </div>
                 {/*===City and Time===*/}
@@ -119,12 +139,21 @@ function App() {
                 >
                   <div>
                     {/*TEMP*/}
-                    <div dir="rtl" style={{display:"flex",justifyContent:"center",alignItems:"center"}}>
+                    <div
+                      dir="rtl"
+                      style={{
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                      }}
+                    >
                       <Typography variant="h1" style={{ textAlign: "right" }}>
                         {temp.number}
                       </Typography>
 
-                      {temp.icon && <img src={temp.icon} alt="icon of weather" />}
+                      {temp.icon && (
+                        <img src={temp.icon} alt="icon of weather" />
+                      )}
                     </div>
                     {/*TEMP ===*/}
 
