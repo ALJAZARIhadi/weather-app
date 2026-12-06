@@ -16,6 +16,8 @@ const theme = createTheme({
   },
 });
 
+let cancelAxios = null ;
+
 function App() {
   const [ temp ,setTemp] = useState(null);
   useEffect(() => {
@@ -24,6 +26,9 @@ function App() {
         params: {
           postId: 5,
         },
+        cancelToken: new axios.CancelToken((c) => {
+          cancelAxios = c;
+        }),
       })
       .then((response) => {
         const responesTemp = Math.round(response.data.main.temp -272.15);
@@ -33,6 +38,10 @@ function App() {
       .catch((error) => {
         console.error(error);
       });
+      return () => {
+        console.log("canceling");
+        cancelAxios();
+      }
   }, []);
   return (
     <div className="App">
