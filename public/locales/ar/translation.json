@@ -1,3 +1,10 @@
 {
-    "Aleppo":"حلب"
+    "Aleppo":"حلب",
+    "Min":"الصغرى",
+    "Max":"الكبرى",
+    "Dark clouds":"غيوم قاتمة",
+    "clear sky":"سماء صافية",
+    "overcast clouds":"غيوم ملبدة",
+    "few clouds":"غائم جزئيا"
+    
 }

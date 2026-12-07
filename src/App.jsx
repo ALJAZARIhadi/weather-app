@@ -28,6 +28,9 @@ const theme = createTheme({
 let cancelAxios = null;
 
 function App() {
+
+  // ===== STATES ========
+  const [locale , setLocale] = useState("ar")
   const { t, i18n } = useTranslation();
   const [dateAndTime, setDateAndTime] = useState("");
   const [temp, setTemp] = useState({
@@ -37,22 +40,32 @@ function App() {
     max: "",
     icon: "",
   });
-
+  const direction = locale == "ar" ? "rtl" : "ltr";
   const updateDateTime = () => {
     setDateAndTime(dayjs().locale("ar").format("dddd D MMMM YYYY"));
   };
+  // ===== EVENT HANDLERS ======
   function changeLanguageClick() {
-    const nextLang = i18n.language?.startsWith("ar") ? "en" : "ar";
-    i18n.changeLanguage(nextLang);
+    if(locale == "en")
+    {
+      setLocale("ar")
+      i18n.changeLanguage("ar")
+      setDateAndTime(dayjs().locale("ar").format("dddd D MMMM YYYY"));
+
+    }else{
+      setLocale("en")
+      i18n.changeLanguage("en")
+      setDateAndTime(dayjs().locale("en").format("dddd D MMMM YYYY"));
+    }
   }
   useEffect(() => {
-    //moment.locale("ar");
-    changeLanguageClick();
+    
+    
     updateDateTime();
 
     axios
       .get(
-        "https://api.openweathermap.org/data/2.5/weather?lat=33.5102&lon=36.2913&appid=f8aad0f04900965c0deea1e353268e2c&lang=ar",
+        "https://api.openweathermap.org/data/2.5/weather?lat=33.5102&lon=36.2913&appid=f8aad0f04900965c0deea1e353268e2c",
         {
           cancelToken: new axios.CancelToken((c) => {
             cancelAxios = c;
@@ -105,7 +118,7 @@ function App() {
           >
             {/*CARD*/}
             <div
-              dir="rtl"
+              dir={direction}
               style={{
                 width: "100%",
                 background: "#e4ff5f83",
@@ -124,7 +137,7 @@ function App() {
                     alignItems: "end",
                     justifyContent: "start",
                   }}
-                  dir="rtl"
+                  dir={direction}
                 >
                   <Typography
                     variant="h2"
@@ -146,7 +159,7 @@ function App() {
                   <div>
                     {/*TEMP*/}
                     <div
-                      dir="rtl"
+                      dir={direction}
                       style={{
                         display: "flex",
                         justifyContent: "center",
@@ -163,7 +176,7 @@ function App() {
                     </div>
                     {/*TEMP ===*/}
 
-                    <Typography variant="h6">{temp.description}</Typography>
+                    <Typography variant="h6">{t(temp.description)}</Typography>
                     {/*MIN AND MAX */}
                     <div
                       style={{
@@ -171,11 +184,11 @@ function App() {
                         justifyContent: "space-around",
                       }}
                     >
-                      <h5>الصغرى: {temp.min} </h5>
+                      <h5>{t("Min")}: {temp.min} </h5>
                       <h5 style={{ marginRight: "5px", marginLeft: "5px" }}>
                         |
                       </h5>
-                      <h5>الكبرى: {temp.max} </h5>
+                      <h5>{t("Max")}: {temp.max} </h5>
                     </div>
                   </div>
                   {/*degree and description=== */}
@@ -190,7 +203,7 @@ function App() {
 
             {/* translation continer */}
             <div
-              dir="rtl"
+              dir={direction}
               style={{ display: "flex", justifyContent: "end", width: "100%" }}
             >
               <Button
@@ -198,7 +211,7 @@ function App() {
                 variant="text"
                 onClick={changeLanguageClick}
               >
-                English
+                {locale == "ar" ? "ENGLISH" : "عربي"}
               </Button>
             </div>
           </div>
