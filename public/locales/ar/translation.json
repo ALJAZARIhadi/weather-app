@@ -1,10 +1,15 @@
 {
-    "Aleppo":"حلب",
-    "Min":"الصغرى",
-    "Max":"الكبرى",
-    "Dark clouds":"غيوم قاتمة",
-    "clear sky":"سماء صافية",
-    "overcast clouds":"غيوم ملبدة",
-    "few clouds":"غائم جزئيا",
-    "scattered clouds":"سحاب متفرق"
+  "Aleppo": "حلب",
+  "Min": "الصغرى",
+  "Max": "الكبرى",
+  "Dark clouds": "غيوم قاتمة",
+  "clear sky": "سماء صافية",
+  "overcast clouds": "غيوم ملبدة",
+  "few clouds": "غائم جزئيا",
+  "scattered clouds": "سحاب متفرق",
+  "Exstra informations": "معلومات إضافية",
+  "Feels like": "الإحساس الفعلي",
+  "Humidity": "الرطوبة",
+  "Wind speed": "سرعة الرياح",
+  "km/h": "كم/س"
 }

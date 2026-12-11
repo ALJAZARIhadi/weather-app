@@ -28,17 +28,19 @@ const theme = createTheme({
 let cancelAxios = null;
 
 function App() {
-
   // ===== STATES ========
-  const [locale , setLocale] = useState("ar")
+  const [locale, setLocale] = useState("ar");
   const { t, i18n } = useTranslation();
   const [dateAndTime, setDateAndTime] = useState("");
   const [temp, setTemp] = useState({
     number: null,
     description: "",
-    min: "",
-    max: "",
+    min: null,
+    max: null,
     icon: "",
+    feelsLike: null,
+    humidity: null,
+    windSpeed: null,
   });
   const direction = locale == "ar" ? "rtl" : "ltr";
   const updateDateTime = () => {
@@ -46,21 +48,17 @@ function App() {
   };
   // ===== EVENT HANDLERS ======
   function changeLanguageClick() {
-    if(locale == "en")
-    {
-      setLocale("ar")
-      i18n.changeLanguage("ar")
+    if (locale == "en") {
+      setLocale("ar");
+      i18n.changeLanguage("ar");
       setDateAndTime(dayjs().locale("ar").format("dddd D MMMM YYYY"));
-
-    }else{
-      setLocale("en")
-      i18n.changeLanguage("en")
+    } else {
+      setLocale("en");
+      i18n.changeLanguage("en");
       setDateAndTime(dayjs().locale("en").format("dddd D MMMM YYYY"));
     }
   }
   useEffect(() => {
-    
-    
     updateDateTime();
 
     axios
@@ -73,18 +71,25 @@ function App() {
         },
       )
       .then((response) => {
-        const responseTemp = Math.round(response.data.main.temp - 272.15);
-        const min = Math.round(response.data.main.temp_min - 272.15);
-        const max = Math.round(response.data.main.temp_max - 272.15);
-        const description = response.data.weather[0].description;
-        const responseIcon = response.data.weather[0].icon;
-        console.log(response)
+        const data = response.data;
+        const responseTemp = Math.round(data.main.temp - 273.15);
+        const min = Math.round(data.main.temp_min - 273.15);
+        const max = Math.round(data.main.temp_max - 273.15);
+        const feelsLike = Math.round(data.main.feels_like - 273.15);
+        const humidity = data.main.humidity;
+        const windSpeed = Math.round(data.wind.speed * 3.6);
+        const description = data.weather?.[0]?.description ?? "";
+        const responseIcon = data.weather?.[0]?.icon ?? "";
+        console.log(response);
         setTemp({
           number: responseTemp,
           min,
           max,
           description,
           icon: `https://openweathermap.org/img/wn/${responseIcon}@2x.png`,
+          feelsLike,
+          humidity,
+          windSpeed,
         });
       })
       .catch((error) => {
@@ -135,7 +140,7 @@ function App() {
                   style={{
                     display: "flex",
                     alignItems: "end",
-                    justifyContent: "start",
+                    justifyContent: "space-around",
                   }}
                   dir={direction}
                 >
@@ -156,7 +161,6 @@ function App() {
                 <div
                   style={{ display: "flex", justifyContent: "space-around" }}
                 >
-                  
                   <div>
                     {/*TEMP*/}
                     <div
@@ -185,17 +189,32 @@ function App() {
                         justifyContent: "space-around",
                       }}
                     >
-                      <h5>{t("Min")}: {temp.min} </h5>
-                        
-                      <h5>{t("Max")}: {temp.max} </h5>
+                      <h5>
+                        {t("Min")}: {temp.min}{" "}
+                      </h5>
+
+                      <h5>
+                        {t("Max")}: {temp.max}{" "}
+                      </h5>
                     </div>
                   </div>
                   {/*degree and description=== */}
-                      <div>
-                    <h1>information</h1>
-                    <h5>feels like : 5</h5>
-                    <h5>humidity : 83%</h5>
-                    <h5>speed: 0.62 km/h</h5>
+                  <div>
+                    <h2>{t("Exstra informations")}</h2>
+                    <h5>
+                      {t("Feels like")}:{" "}
+                      {temp.feelsLike !== null ? `${temp.feelsLike}°` : "--"}
+                    </h5>
+                    <h5>
+                      {t("Humidity")}:{" "}
+                      {temp.humidity !== null ? `${temp.humidity}%` : "--"}
+                    </h5>
+                    <h5>
+                      {t("Wind speed")}:{" "}
+                      {temp.windSpeed !== null
+                        ? `${temp.windSpeed} ${t("km/h")}`
+                        : "--"}
+                    </h5>
                   </div>
                   <CloudIcon style={{ fontSize: "200px", color: "white" }} />
                 </div>
