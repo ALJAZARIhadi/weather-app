@@ -126,11 +126,12 @@ function App() {
               dir={direction}
               style={{
                 width: "100%",
-                background: "#e4ff5f83",
+                background: "rgba(255, 255, 255, 0.12)",
+                backdropFilter: "blur(10px)",
                 color: "white",
-                padding: "10px",
+                padding: "16px",
                 borderRadius: "15px",
-                boxShadow: "0 11px 1px rgba(0,0,0,05)",
+                boxShadow: "0 10px 25px rgba(0, 0, 0, 0.25)",
               }}
             >
               {/*Content */}
