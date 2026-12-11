@@ -78,7 +78,7 @@ function App() {
         const max = Math.round(response.data.main.temp_max - 272.15);
         const description = response.data.weather[0].description;
         const responseIcon = response.data.weather[0].icon;
-
+        console.log(response)
         setTemp({
           number: responseTemp,
           min,
@@ -104,7 +104,7 @@ function App() {
   return (
     <div className="App">
       <ThemeProvider theme={theme}>
-        <Container maxWidth="sm">
+        <Container maxWidth="md">
           {/*Content Container */}
           <div
             style={{
@@ -156,6 +156,7 @@ function App() {
                 <div
                   style={{ display: "flex", justifyContent: "space-around" }}
                 >
+                  
                   <div>
                     {/*TEMP*/}
                     <div
@@ -185,14 +186,17 @@ function App() {
                       }}
                     >
                       <h5>{t("Min")}: {temp.min} </h5>
-                      <h5 style={{ marginRight: "5px", marginLeft: "5px" }}>
-                        |
-                      </h5>
+                        
                       <h5>{t("Max")}: {temp.max} </h5>
                     </div>
                   </div>
                   {/*degree and description=== */}
-
+                      <div>
+                    <h1>information</h1>
+                    <h5>feels like : 5</h5>
+                    <h5>humidity : 83%</h5>
+                    <h5>speed: 0.62 km/h</h5>
+                  </div>
                   <CloudIcon style={{ fontSize: "200px", color: "white" }} />
                 </div>
                 {/*Continer of degree and description  + cloud icon ====*/}
