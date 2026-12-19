@@ -11,5 +11,25 @@
   "Feels like": "الإحساس الفعلي",
   "Humidity": "الرطوبة",
   "Wind speed": "سرعة الرياح",
-  "km/h": "كم/س"
+  "km/h": "كم/س",
+  "Jerusalem": "القدس",
+  "Amman": "عمان",
+  "Damascus": "دمشق",
+  "Aleppo": "حلب",
+  "Homs": "حمص",
+  "Beirut": "بيروت",
+  "Tripoli": "طرابلس",
+  "Gaziantep": "عنتاب",
+  "Ankara": "أنقرة",
+  "Mersin": "مرسين",
+  "Adana": "أضنة",
+  "Izmir": "إزمير",
+  "Istanbul": "إسطنبول",
+  "Erzurum": "أرضروم",
+  "Diyarbakir": "ديار بكر",
+  "Mecca": "مكة المكرمة",
+  "Madinah": "المدينة المنورة",
+  "Berlin": "برلين",
+  "Select city": "اختر المدينة"
+
 }
