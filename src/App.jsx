@@ -7,13 +7,15 @@ import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
 import CloudIcon from "@mui/icons-material/Cloud";
 import Button from "@mui/material/Button";
-
+import { FormControl, InputLabel, MenuItem, Select } from "@mui/material";
 // External Libraries
 import "./i18n";
 import axios from "axios";
 import moment from "moment";
 import "moment/min/locales";
 import { useTranslation } from "react-i18next";
+
+import { CITIES } from "./data/cities";
 
 import dayjs from "dayjs";
 import "dayjs/locale/ar";
@@ -29,6 +31,7 @@ let cancelAxios = null;
 
 function App() {
   // ===== STATES ========
+  const [selectedCity, setSelectedCity] = useState(CITIES[3]);
   const [locale, setLocale] = useState("ar");
   const { t, i18n } = useTranslation();
   const [dateAndTime, setDateAndTime] = useState("");
@@ -44,7 +47,7 @@ function App() {
   });
   const direction = locale == "ar" ? "rtl" : "ltr";
   const updateDateTime = () => {
-    setDateAndTime(dayjs().locale("ar").format("dddd D MMMM YYYY"));
+    setDateAndTime(dayjs().locale(locale).format("dddd D MMMM YYYY"));
   };
   // ===== EVENT HANDLERS ======
   function changeLanguageClick() {
@@ -58,53 +61,53 @@ function App() {
       setDateAndTime(dayjs().locale("en").format("dddd D MMMM YYYY"));
     }
   }
+
+  function handleCityChange(event) {
+    const nextCity = CITIES.find((city) => city.id === event.target.value);
+    console.log("handle city change click");
+    if (nextCity) {
+      setSelectedCity(nextCity);
+    }
+  }
   useEffect(() => {
     updateDateTime();
 
     axios
-      .get(
-        "https://api.openweathermap.org/data/2.5/weather?lat=33.5102&lon=36.2913&appid=f8aad0f04900965c0deea1e353268e2c",
-        {
-          cancelToken: new axios.CancelToken((c) => {
-            cancelAxios = c;
-          }),
+      .get("https://api.openweathermap.org/data/2.5/weather", {
+        params: {
+          lat: selectedCity.lat,
+          lon: selectedCity.lon,
+          units: "metric",
+          appid: import.meta.env.VITE_WEATHER_API_KEY,
         },
-      )
+        cancelToken: new axios.CancelToken((c) => {
+          cancelAxios = c;
+        }),
+      })
       .then((response) => {
         const data = response.data;
-        const responseTemp = Math.round(data.main.temp - 273.15);
-        const min = Math.round(data.main.temp_min - 273.15);
-        const max = Math.round(data.main.temp_max - 273.15);
-        const feelsLike = Math.round(data.main.feels_like - 273.15);
-        const humidity = data.main.humidity;
-        const windSpeed = Math.round(data.wind.speed * 3.6);
-        const description = data.weather?.[0]?.description ?? "";
-        const responseIcon = data.weather?.[0]?.icon ?? "";
-        console.log(response);
         setTemp({
-          number: responseTemp,
-          min,
-          max,
-          description,
-          icon: `https://openweathermap.org/img/wn/${responseIcon}@2x.png`,
-          feelsLike,
-          humidity,
-          windSpeed,
+          number: Math.round(data.main.temp),
+          min: Math.round(data.main.temp_min),
+          max: Math.round(data.main.temp_max),
+          feelsLike: Math.round(data.main.feels_like),
+          humidity: data.main.humidity,
+          windSpeed: Math.round(data.wind.speed * 3.6),
+          description: data.weather?.[0]?.description ?? "",
+          icon: data.weather?.[0]?.icon
+            ? `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`
+            : "",
         });
       })
       .catch((error) => {
-        if (axios.isCancel(error)) {
-          return;
-        }
+        if (axios.isCancel(error)) return;
         console.error(error);
       });
 
     return () => {
-      if (cancelAxios) {
-        cancelAxios();
-      }
+      if (cancelAxios) cancelAxios();
     };
-  }, []);
+  }, [selectedCity]);
 
   return (
     <div className="App">
@@ -121,6 +124,22 @@ function App() {
               flexDirection: "column",
             }}
           >
+            <FormControl size="small" sx={{ minWidth: 180, mb: 2 }}>
+              <InputLabel id="city-select-label">{t("Select city")}</InputLabel>
+              <Select
+                labelId="city-select-label"
+                value={selectedCity.id}
+                label={t("Select city")}
+                onChange={handleCityChange}
+              >
+                {CITIES.map((city) => (
+                  <MenuItem key={city.id} value={city.id}>
+                    {t(city.id)}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
             {/*CARD*/}
             <div
               dir={direction}
@@ -149,7 +168,7 @@ function App() {
                     variant="h2"
                     style={{ marginRight: "20px", fontWeight: "600" }}
                   >
-                    {t("Aleppo")}
+                    {t(selectedCity.id)}
                   </Typography>
                   <Typography variant="h5" style={{ marginRight: "20px" }}>
                     {dateAndTime}
