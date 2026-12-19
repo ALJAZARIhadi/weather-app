@@ -124,13 +124,70 @@ function App() {
               flexDirection: "column",
             }}
           >
-            <FormControl size="small" sx={{ minWidth: 180, mb: 2 }}>
+            {/*Form for the cities */}
+            <FormControl
+              size="small"
+              dir={direction}
+              sx={{
+                minWidth: 220,
+                mb: 2,
+                alignSelf: direction === "rtl" ? "flex-start" : "flex-end",
+                "& .MuiInputLabel-root": {
+                  color: "rgba(255, 255, 255, 0.78)",
+                  "&.Mui-focused": {
+                    color: "#ffffff",
+                  },
+                },
+                "& .MuiOutlinedInput-root": {
+                  color: "#ffffff",
+                  backgroundColor: "rgba(255, 255, 255, 0.12)",
+                  backdropFilter: "blur(10px)",
+                  borderRadius: "12px",
+                  "& .MuiOutlinedInput-notchedOutline": {
+                    borderColor: "rgba(255, 255, 255, 0.25)",
+                  },
+                  "&:hover .MuiOutlinedInput-notchedOutline": {
+                    borderColor: "rgba(255, 255, 255, 0.55)",
+                  },
+                  "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                    borderColor: "#ffffff",
+                    borderWidth: "1.5px",
+                  },
+                  "& .MuiSelect-icon": {
+                    color: "rgba(255, 255, 255, 0.85)",
+                  },
+                },
+              }}
+            >
               <InputLabel id="city-select-label">{t("Select city")}</InputLabel>
               <Select
                 labelId="city-select-label"
                 value={selectedCity.id}
                 label={t("Select city")}
                 onChange={handleCityChange}
+                MenuProps={{
+                  PaperProps: {
+                    sx: {
+                      mt: 0.5,
+                      backgroundColor: "#162a33",
+                      color: "#ffffff",
+                      border: "1px solid rgba(255, 255, 255, 0.18)",
+                      borderRadius: "12px",
+                      backdropFilter: "blur(12px)",
+                      "& .MuiMenuItem-root": {
+                        "&:hover": {
+                          backgroundColor: "rgba(255, 255, 255, 0.12)",
+                        },
+                        "&.Mui-selected": {
+                          backgroundColor: "rgba(255, 255, 255, 0.2)",
+                          "&:hover": {
+                            backgroundColor: "rgba(255, 255, 255, 0.26)",
+                          },
+                        },
+                      },
+                    },
+                  },
+                }}
               >
                 {CITIES.map((city) => (
                   <MenuItem key={city.id} value={city.id}>
@@ -139,7 +196,7 @@ function App() {
                 ))}
               </Select>
             </FormControl>
-
+            {/*Form for the cities  =========*/}
             {/*CARD*/}
             <div
               dir={direction}
