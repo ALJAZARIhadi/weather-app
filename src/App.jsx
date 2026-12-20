@@ -14,8 +14,12 @@ import axios from "axios";
 import moment from "moment";
 import "moment/min/locales";
 import { useTranslation } from "react-i18next";
-
+//For the cities menu
 import { CITIES } from "./data/cities";
+
+//redux import
+import {useSelector , useDispatch} from "react-redux";
+import {changeResult} from "./weatherApiSlice"
 
 import dayjs from "dayjs";
 import "dayjs/locale/ar";
@@ -30,6 +34,12 @@ const theme = createTheme({
 let cancelAxios = null;
 
 function App() {
+  //Redux code
+  const dispatch = useDispatch();
+  const result =useSelector((state) =>{
+    console.log("The state is ", state)
+    return state.result;  
+  })
   // ===== STATES ========
   const [selectedCity, setSelectedCity] = useState(CITIES[3]);
   const [locale, setLocale] = useState("ar");
@@ -71,7 +81,7 @@ function App() {
   }
   useEffect(() => {
     updateDateTime();
-
+    dispatch(changeResult());
     axios
       .get("https://api.openweathermap.org/data/2.5/weather", {
         params: {
