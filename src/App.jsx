@@ -19,7 +19,7 @@ import { CITIES } from "./data/cities";
 
 //redux import
 import {useSelector , useDispatch} from "react-redux";
-import {changeResult} from "./weatherApiSlice"
+import {changeResult, featchWeather} from "./weatherApiSlice"
 
 import dayjs from "dayjs";
 import "dayjs/locale/ar";
@@ -81,39 +81,9 @@ function App() {
   }
   useEffect(() => {
     updateDateTime();
-    dispatch(changeResult());
-    axios
-      .get("https://api.openweathermap.org/data/2.5/weather", {
-        params: {
-          lat: selectedCity.lat,
-          lon: selectedCity.lon,
-          units: "metric",
-          appid: import.meta.env.VITE_WEATHER_API_KEY,
-        },
-        cancelToken: new axios.CancelToken((c) => {
-          cancelAxios = c;
-        }),
-      })
-      .then((response) => {
-        const data = response.data;
-        setTemp({
-          number: Math.round(data.main.temp),
-          min: Math.round(data.main.temp_min),
-          max: Math.round(data.main.temp_max),
-          feelsLike: Math.round(data.main.feels_like),
-          humidity: data.main.humidity,
-          windSpeed: Math.round(data.wind.speed * 3.6),
-          description: data.weather?.[0]?.description ?? "",
-          icon: data.weather?.[0]?.icon
-            ? `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`
-            : "",
-        });
-      })
-      .catch((error) => {
-        if (axios.isCancel(error)) return;
-        console.error(error);
-      });
-
+    console.log("dispatching fetch weather from the componenet")
+    dispatch(featchWeather());
+   
     return () => {
       if (cancelAxios) cancelAxios();
     };
