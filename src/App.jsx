@@ -8,92 +8,75 @@ import Typography from "@mui/material/Typography";
 import CloudIcon from "@mui/icons-material/Cloud";
 import Button from "@mui/material/Button";
 import { FormControl, InputLabel, MenuItem, Select } from "@mui/material";
+import CircularProgress from "@mui/material/CircularProgress";
 // External Libraries
 import "./i18n";
-import axios from "axios";
 import moment from "moment";
 import "moment/min/locales";
 import { useTranslation } from "react-i18next";
-//For the cities menu
-import { CITIES } from "./data/cities";
-
-//redux import
-import {useSelector , useDispatch} from "react-redux";
-import {changeResult, featchWeather} from "./weatherApiSlice"
-
 import dayjs from "dayjs";
 import "dayjs/locale/ar";
+// Cities data
+import { CITIES } from "./data/cities";
+// Redux
+import { useSelector, useDispatch } from "react-redux";
+import { featchWeather } from "./weatherApiSlice";
 
 moment.locale("ar");
+
 const theme = createTheme({
   typography: {
     fontFamily: ["IBM"],
   },
 });
 
-let cancelAxios = null;
-
 function App() {
-  //Redux code
   const dispatch = useDispatch();
-  const result =useSelector((state) =>{
-    console.log("The state is ", state)
-    return state.result;  
-  })
+  const temp = useSelector((state) => state.weather.weather);
+  const isLoading = useSelector((state) => state.weather.isLoading);
+  const weatherError = useSelector((state) => state.weather.error);
+
   // ===== STATES ========
-  const [selectedCity, setSelectedCity] = useState(CITIES[3]);
+  const [selectedCity, setSelectedCity] = useState(CITIES[1]); // Aleppo افتراضياً
   const [locale, setLocale] = useState("ar");
   const { t, i18n } = useTranslation();
   const [dateAndTime, setDateAndTime] = useState("");
-  const [temp, setTemp] = useState({
-    number: null,
-    description: "",
-    min: null,
-    max: null,
-    icon: "",
-    feelsLike: null,
-    humidity: null,
-    windSpeed: null,
-  });
-  const direction = locale == "ar" ? "rtl" : "ltr";
-  const updateDateTime = () => {
-    setDateAndTime(dayjs().locale(locale).format("dddd D MMMM YYYY"));
-  };
+
+  const direction = locale === "ar" ? "rtl" : "ltr";
+
+  const formatDate = (lang) =>
+    dayjs().locale(lang).format("dddd D MMMM YYYY");
+
   // ===== EVENT HANDLERS ======
   function changeLanguageClick() {
-    if (locale == "en") {
+    if (locale === "en") {
       setLocale("ar");
       i18n.changeLanguage("ar");
-      setDateAndTime(dayjs().locale("ar").format("dddd D MMMM YYYY"));
+      setDateAndTime(formatDate("ar"));
     } else {
       setLocale("en");
       i18n.changeLanguage("en");
-      setDateAndTime(dayjs().locale("en").format("dddd D MMMM YYYY"));
+      setDateAndTime(formatDate("en"));
     }
   }
 
   function handleCityChange(event) {
     const nextCity = CITIES.find((city) => city.id === event.target.value);
-    console.log("handle city change click");
     if (nextCity) {
       setSelectedCity(nextCity);
     }
   }
+
   useEffect(() => {
-    updateDateTime();
-    console.log("dispatching fetch weather from the componenet")
-    dispatch(featchWeather());
-   
-    return () => {
-      if (cancelAxios) cancelAxios();
-    };
-  }, [selectedCity]);
+    setDateAndTime(formatDate(locale));
+    dispatch(featchWeather(selectedCity));
+  }, [dispatch, selectedCity, locale]);
 
   return (
     <div className="App">
       <ThemeProvider theme={theme}>
         <Container maxWidth="md">
-          {/*Content Container */}
+          {/* Content Container */}
           <div
             style={{
               width: "100%",
@@ -104,7 +87,7 @@ function App() {
               flexDirection: "column",
             }}
           >
-            {/*Form for the cities */}
+            {/* Form for the cities */}
             <FormControl
               size="small"
               dir={direction}
@@ -176,8 +159,8 @@ function App() {
                 ))}
               </Select>
             </FormControl>
-            {/*Form for the cities  =========*/}
-            {/*CARD*/}
+
+            {/* CARD */}
             <div
               dir={direction}
               style={{
@@ -190,98 +173,106 @@ function App() {
                 boxShadow: "0 10px 25px rgba(0, 0, 0, 0.25)",
               }}
             >
-              {/*Content */}
-              <div>
-                {/*City and Time*/}
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "end",
-                    justifyContent: "space-around",
-                  }}
-                  dir={direction}
+              {/* City and Time */}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "end",
+                  justifyContent: "space-around",
+                }}
+                dir={direction}
+              >
+                <Typography
+                  variant="h2"
+                  style={{ marginRight: "20px", fontWeight: "600" }}
                 >
-                  <Typography
-                    variant="h2"
-                    style={{ marginRight: "20px", fontWeight: "600" }}
-                  >
-                    {t(selectedCity.id)}
-                  </Typography>
-                  <Typography variant="h5" style={{ marginRight: "20px" }}>
-                    {dateAndTime}
-                  </Typography>
-                </div>
-                {/*===City and Time===*/}
-                <hr />
-
-                {/*Continer of degree and description  + cloud icon*/}
-                <div
-                  style={{ display: "flex", justifyContent: "space-around" }}
-                >
-                  <div>
-                    {/*TEMP*/}
-                    <div
-                      dir={direction}
-                      style={{
-                        display: "flex",
-                        justifyContent: "center",
-                        alignItems: "center",
-                      }}
-                    >
-                      <Typography variant="h1" style={{ textAlign: "right" }}>
-                        {temp.number}
-                      </Typography>
-
-                      {temp.icon && (
-                        <img src={temp.icon} alt="icon of weather" />
-                      )}
-                    </div>
-                    {/*TEMP ===*/}
-
-                    <Typography variant="h6">{t(temp.description)}</Typography>
-                    {/*MIN AND MAX */}
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-around",
-                      }}
-                    >
-                      <h5>
-                        {t("Min")}: {temp.min}{" "}
-                      </h5>
-
-                      <h5>
-                        {t("Max")}: {temp.max}{" "}
-                      </h5>
-                    </div>
-                  </div>
-                  {/*degree and description=== */}
-                  <div>
-                    <h2>{t("Exstra informations")}</h2>
-                    <h5>
-                      {t("Feels like")}:{" "}
-                      {temp.feelsLike !== null ? `${temp.feelsLike}°` : "--"}
-                    </h5>
-                    <h5>
-                      {t("Humidity")}:{" "}
-                      {temp.humidity !== null ? `${temp.humidity}%` : "--"}
-                    </h5>
-                    <h5>
-                      {t("Wind speed")}:{" "}
-                      {temp.windSpeed !== null
-                        ? `${temp.windSpeed} ${t("km/h")}`
-                        : "--"}
-                    </h5>
-                  </div>
-                  <CloudIcon style={{ fontSize: "200px", color: "white" }} />
-                </div>
-                {/*Continer of degree and description  + cloud icon ====*/}
+                  {t(selectedCity.id)}
+                </Typography>
+                <Typography variant="h5" style={{ marginRight: "20px" }}>
+                  {dateAndTime}
+                </Typography>
               </div>
-              {/*====Content===*/}
-            </div>
-            {/*===CARD===*/}
 
-            {/* translation continer */}
+              <hr />
+
+              {/* Temperature, Details, Icon */}
+              <div style={{ display: "flex", justifyContent: "space-around" }}>
+                <div>
+                  {/* TEMP */}
+                  <div
+                    dir={direction}
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      gap: "12px",
+                    }}
+                  >
+                    {isLoading && (
+                      <CircularProgress
+                        aria-label="Loading…"
+                        style={{ color: "white" }}
+                      />
+                    )}
+
+                    <Typography variant="h1" style={{ textAlign: "right" }}>
+                      {temp?.number ?? "--"}
+                    </Typography>
+
+                    {temp?.icon && (
+                      <img src={temp.icon} alt="icon of weather" />
+                    )}
+                  </div>
+
+                  <Typography variant="h6">
+                    {weatherError ? weatherError : t(temp?.description ?? "")}
+                  </Typography>
+
+                  {/* MIN AND MAX */}
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-around",
+                      gap: "16px",
+                    }}
+                  >
+                    <h5>
+                      {t("Min")}: {temp?.min ?? "--"}
+                    </h5>
+                    <h5>
+                      {t("Max")}: {temp?.max ?? "--"}
+                    </h5>
+                  </div>
+                </div>
+
+                {/* EXTRA INFO */}
+                <div>
+                  <h2>{t("Exstra informations")}</h2>
+                  <h5>
+                    {t("Feels like")}:{" "}
+                    {temp?.feelsLike !== undefined && temp?.feelsLike !== null
+                      ? `${temp.feelsLike}°`
+                      : "--"}
+                  </h5>
+                  <h5>
+                    {t("Humidity")}:{" "}
+                    {temp?.humidity !== undefined && temp?.humidity !== null
+                      ? `${temp.humidity}%`
+                      : "--"}
+                  </h5>
+                  <h5>
+                    {t("Wind speed")}:{" "}
+                    {temp?.windSpeed !== undefined && temp?.windSpeed !== null
+                      ? `${temp.windSpeed} ${t("km/h")}`
+                      : "--"}
+                  </h5>
+                </div>
+
+                <CloudIcon style={{ fontSize: "200px", color: "white" }} />
+              </div>
+            </div>
+
+            {/* Translation container */}
             <div
               dir={direction}
               style={{ display: "flex", justifyContent: "end", width: "100%" }}
@@ -291,12 +282,10 @@ function App() {
                 variant="text"
                 onClick={changeLanguageClick}
               >
-                {locale == "ar" ? "ENGLISH" : "عربي"}
+                {locale === "ar" ? "ENGLISH" : "عربي"}
               </Button>
             </div>
           </div>
-
-          {/*Content Container ===end */}
         </Container>
       </ThemeProvider>
     </div>
