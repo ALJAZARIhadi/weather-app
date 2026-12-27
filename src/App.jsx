@@ -263,7 +263,7 @@ function App() {
 
                 {/* EXTRA INFO */}
                 <div>
-                  <h2>{t("Exstra informations")}</h2>
+                  <h2>{t("Extra information")}</h2>
                   <h5>
                     {t("Feels like")}:{" "}
                     {temp?.feelsLike !== undefined && temp?.feelsLike !== null
