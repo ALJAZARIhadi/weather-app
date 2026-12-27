@@ -31,21 +31,23 @@ const theme = createTheme({
 });
 
 function App() {
+  // ========== Reducer and Redux =========
   const dispatch = useDispatch();
   const temp = useSelector((state) => state.weather.weather);
   const isLoading = useSelector((state) => state.weather.isLoading);
   const weatherError = useSelector((state) => state.weather.error);
 
-  // ===== STATES ========
+  // ======= STATES ========
   const [selectedCity, setSelectedCity] = useState(CITIES[1]); // Aleppo افتراضياً
-  const [locale, setLocale] = useState("ar");
+  const [locale, setLocale] = useState(() => {
+    return localStorage.getItem("app_locale") || "ar";
+  });
   const { t, i18n } = useTranslation();
   const [dateAndTime, setDateAndTime] = useState("");
 
   const direction = locale === "ar" ? "rtl" : "ltr";
 
-  const formatDate = (lang) =>
-    dayjs().locale(lang).format("dddd D MMMM YYYY");
+  const formatDate = (lang) => dayjs().locale(lang).format("dddd D MMMM YYYY");
 
   // ===== EVENT HANDLERS ======
   function changeLanguageClick() {
@@ -66,9 +68,23 @@ function App() {
       setSelectedCity(nextCity);
     }
   }
+  // =========== USE EFFECTS =========
+  useEffect(() => {
+    const dir = locale === "ar" ? "rtl" : "ltr";
+    localStorage.setItem("app_locale", locale);
+    document.documentElement.dir = dir;
+    document.documentElement.lang = locale;
+
+    if (i18n.language !== locale) {
+      i18n.changeLanguage(locale);
+    }
+  }, [locale, i18n]);
 
   useEffect(() => {
-    setDateAndTime(formatDate(locale));
+    setDateAndTime(dayjs().locale(locale).format("dddd D MMMM YYYY"));
+  }, [locale]);
+
+  useEffect(() => {
     dispatch(featchWeather(selectedCity));
   }, [dispatch, selectedCity, locale]);
 
